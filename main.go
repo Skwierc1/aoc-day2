@@ -73,21 +73,54 @@ func getNumbersFromChunk(chunk string) []int {
 func CheckIfInvalidId(num int) bool {
 	// any number with duplicate digits is invalid i.e. 55, 6464, 123123, etc
 	stringNum := strconv.Itoa(num)
-
-	// My bold assumption is that an odd number of digits cannot contain duplicates
-	if len(stringNum)%2 != 0 {
-		return false
-	}
-
 	midIndex := len(stringNum) / 2
+
 	if len(stringNum) == 2 {
 		if stringNum[0] == stringNum[1] {
+			fmt.Println("Found duplicate digits in", stringNum)
 			return true
 		}
 		return false
 	} else {
-		if stringNum[:midIndex] == stringNum[midIndex:] {
-			return true
+		for i := 0; i < midIndex; i++ {
+
+			// Get the temp string which is going to be used to compare against the remainder of the string
+			var tempString string
+			if i == 0 {
+				tempString = string(stringNum[0])
+			} else {
+				tempString = stringNum[:i+1]
+			}
+
+			// Get the length of the temp string
+			lenOfTempString := len(tempString)
+
+			// Get the remainder of the string to compare against
+			fullCompareString := stringNum[lenOfTempString:]
+
+			// Check for repetition
+			repetitionFound := true
+			for len(fullCompareString) > 0 {
+				// If slice is longer than the compare string, get out
+				if len(fullCompareString) < lenOfTempString {
+					repetitionFound = false
+					break
+				}
+				compareString := fullCompareString[:lenOfTempString]
+				fullCompareString = fullCompareString[lenOfTempString:]
+				if tempString == compareString {
+					repetitionFound = true
+				} else {
+					// No match, get out
+					repetitionFound = false
+					break
+				}
+			}
+
+			if repetitionFound {
+				fmt.Println("Found duplicate digits in", stringNum)
+				return true
+			}
 		}
 		return false
 	}
